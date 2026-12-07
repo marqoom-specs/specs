@@ -7,14 +7,14 @@ The pages under content/docs/{,ar/}audio/ are written by hand. This script does 
 2. It reads the content models back from the pages (each model's table, its JSON example and
    its question) and writes lib/audio-data.json, which the figures draw. A figure therefore
    says nothing the page does not.
-3. It checks what the pages share with data kept elsewhere: the file name codes
-   (scripts/short-codes.json and the registries they name), the reciters the examples cite,
+3. It checks the tags a file carries: the same tags at the same levels in both languages, and
+   an example that says exactly what the models' examples say, in the published version.
+4. It checks what the pages share with data kept elsewhere: the reciters the examples cite,
    the number of reciters the home page quotes, and the headings of the two languages.
 """
 import argparse
 import json
 import re
-import tarfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,7 +23,7 @@ ARGS.add_argument('--check', action='store_true')
 checking = ARGS.parse_args().check
 
 LOCALES = ['en', 'ar']
-PAGES = ['index', 'models', 'file-names', 'registries']
+PAGES = ['index', 'models', 'tags', 'registries']
 HEADERS = {
     'en': ['Code', 'Arabic name', 'English name'],
     'ar': ['الرمز', 'الاسم بالعربية', 'الاسم بالإنجليزية'],
@@ -44,7 +44,7 @@ MODELS = {
     ],
     'audio-file': [
         ['recitation'], ['scope'], ['surah_number'], ['format'], ['bitrate_kbps'], ['sha256'], ['urls'],
-        ['duration_ms'], ['size_bytes'], ['sample_rate_hz', 'channels'], ['effects'], ['made_from'],
+        ['sound_sha256'], ['duration_ms'], ['size_bytes'], ['sample_rate_hz', 'channels'], ['effects'], ['made_from'],
     ],
     'timing': [['audio_file'], ['unit'], ['ayah_numbering_system'], ['entries'], ['made_by', 'method']],
 }
@@ -149,22 +149,61 @@ assert all(a['start_ms'] < a['end_ms'] for a in entries) and all(a['end_ms'] <= 
 data = {'models': models, 'file': {'duration_ms': duration, 'surah_number': by_id['audio-file']['surah_number']}, 'entries': entries, 'reciters': len(rows)}
 outputs[ROOT / 'lib/audio-data.json'] = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
 
-# 3. What the pages share with data kept elsewhere.
-short_codes = json.loads((ROOT / 'scripts/short-codes.json').read_text())
-expected = {short: code.replace('_', '-') for registry in short_codes.values() for code, short in registry['codes'].items()}
+# 3. The tags a file carries. Each row of a tag table names its tag first; a row can name other
+# tags that stand in its place (a juz file's number, a page file's mushaf edition).
+TAG = re.compile(r'MARQOOM_[A-Z0-9_]+')
+version = re.search(r"audioVersion = 'v([0-9.]+)'", (ROOT / 'lib/versions.ts').read_text())[1]
+recitation, audio, timing = by_id['recitation'], by_id['audio-file'], by_id['timing']
+source = recitation['sources'][0]
+# What the models' examples say, as the tags write it. A piece the examples leave unknown has no tag.
+example_tags = {
+    'MARQOOM_VERSION': version,
+    'MARQOOM_RECITER': recitation['reciter'],
+    'MARQOOM_QIRAAH': recitation['qiraah'],
+    'MARQOOM_RIWAYAH': ' '.join(recitation['riwayahs']),
+    'MARQOOM_RECITATION_STYLE': recitation['style'],
+    'MARQOOM_SOURCE': f"{source['name']} {source['id']}",
+    'MARQOOM_SCOPE': audio['scope'],
+    'MARQOOM_SURAH_NUMBER': str(audio['surah_number']),
+    'MARQOOM_SOUND_SHA256': audio['sound_sha256'],
+    'MARQOOM_AYAH_NUMBERING_SYSTEM': timing['ayah_numbering_system'],
+    'MARQOOM_AYAH_TIMING': '\n'.join(f"{e['ayah_key']} {e['start_ms']} {e['end_ms']}" for e in entries),
+    'MARQOOM_AYAH_TIMING_MADE_BY': timing['made_by'],
+    'MARQOOM_AYAH_TIMING_METHOD': timing['method'],
+}
+tag_rows = {}
 for locale in LOCALES:
-    # A file name's short code and its full code name the same entry of the terminology registries.
-    text = outputs[page(locale, 'registries')]
-    listed = dict(re.findall(r'^\| `([A-Za-z-]+)` \|.*\| `([a-z-]+)` \|$', text[text.find(END):], re.M))
-    if listed != expected:
-        errors.append(f'{locale}: the file name codes differ from scripts/short-codes.json: {sorted(set(listed.items()) ^ set(expected.items()))}')
+    body = sections(page(locale, 'tags').read_text())['tags']
+    tag_rows[locale] = [
+        (TAG.findall(' '.join(row)), LEVELS[row[-1]])
+        for table in tables(body) for row in table[1:] if TAG.match(plain(row[0])) and row[-1] in LEVELS
+    ]
+    written, name = {}, None
+    for line in re.search(r'```text[^\n]*\n(.*?)\n```', body, re.S)[1].splitlines():
+        if TAG.match(line):
+            name, value = line.split('=', 1)
+            written[name] = value
+        else:
+            written[name] += '\n' + line
+    if written != example_tags:
+        errors.append(f'{locale}: the example tags differ from the models\' examples: {sorted(set(written.items()) ^ set(example_tags.items()))}')
+    known_tags = {name for names, _ in tag_rows[locale] for name in names}
+    if set(written) - known_tags:
+        errors.append(f'{locale}: the example has tags the tables lack: {sorted(set(written) - known_tags)}')
+if tag_rows['en'] != tag_rows['ar']:
+    errors.append(f"audio/tags.mdx: the tags or their levels differ between the languages: {[pair for pair in zip(tag_rows['en'], tag_rows['ar']) if pair[0] != pair[1]]}")
+tags = [names[0] for names, _ in tag_rows['en']]
+assert len(set(tags)) == len(tags), 'audio/tags.mdx: a tag has two rows'
 
+# 4. What the pages share with data kept elsewhere.
+for locale in LOCALES:
     # The examples name reciters by their registry code.
-    cited = {'ibrahim-dosari'}  # the file name every page and the file name figure use
+    cited = set()
     for name in PAGES:
         body = page(locale, name).read_text()
         cited.update(re.findall(r'"(?:code|reciter)": "([a-z-]+)"', body))
         cited.update(re.findall(r'"recitation": "([a-z-]+)/', body))
+        cited.update(re.findall(r'^MARQOOM_RECITER=([a-z-]+)$', body, re.M))
     if cited - set(codes):
         errors.append(f'{locale}: reciters cited but not in the registry: {sorted(cited - set(codes))}')
 
@@ -173,15 +212,6 @@ for locale in LOCALES:
     home = ROOT / 'content/docs' / ('ar' if locale == 'ar' else '') / 'index.mdx'
     if count not in home.read_text():
         errors.append(f'{home.relative_to(ROOT)}: does not say {count} reciters')
-
-# The qiraat registry holds every riwayah a short code names, and the wajh registry every wajh.
-with tarfile.open(ROOT / 'public/sources/quran-ws-pr-9.tar.gz') as archive:
-    member = next(m for m in archive.getmembers() if m.name.endswith('standards/terminology/registries/qiraat.tsv'))
-    qiraat = {line.split('\t')[0] for line in archive.extractfile(member).read().decode().splitlines() if line and not line.startswith('#')}
-wajh = {line.split('\t')[0] for line in (ROOT / 'scripts/registries/wajh.tsv').read_text().splitlines() if line and not line.startswith('#')}
-for registry, known in [('qiraat', qiraat), ('wajh', wajh)]:
-    if set(short_codes[registry]['codes']) - known:
-        errors.append(f'short codes for unknown {registry} entries: {sorted(set(short_codes[registry]["codes"]) - known)}')
 
 # Both languages carry the same pages with the same heading anchors, in the same order.
 for name in PAGES:
@@ -199,4 +229,5 @@ if errors:
     raise SystemExit('Audio standard check failed:\n' + '\n'.join(errors))
 known = sum(piece['known'] for model in models for piece in model['pieces'])
 total = sum(len(model['pieces']) for model in models)
-print(f'{"Verified" if checking else "Published"} the audio standard: {len(rows)} reciters, {len(short_codes["qiraat"]["codes"])} riwayah codes and {len(short_codes["wajh"]["codes"])} wajh codes per language; {len(models)} models with {total} pieces of information, {known} known in the example.')
+required = sum(level == 'required' for _, level in tag_rows['en'])
+print(f'{"Verified" if checking else "Published"} the audio standard: {len(rows)} reciters per language; {len(models)} models with {total} pieces of information, {known} known in the example; {len(tags)} tag rows, {required} required, and {len(example_tags)} tags in the example.')

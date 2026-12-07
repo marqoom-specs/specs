@@ -1,6 +1,6 @@
 ---
 title: Raqim
-description: Names the audio files of a recitation by the audio standard, writes their tags, and makes the copies you publish.
+description: Names the audio files of a recitation, writes their tags, and makes the copies you publish.
 ---
 
 Raqim (رقيم) prepares the audio files of a recitation the way the [audio standard](/docs/audio) describes them. It names the files, writes their tags, makes the copies you publish, and checks names you already have. It works in your browser, and the files stay on your device.
@@ -13,9 +13,11 @@ Say a recitation comes from the studio as 114 files, named `001.mp3` to `114.mp3
 …
 ```
 
-This is [the name of the standard](/docs/audio/file-names#name), field by field. There are two things in it you don't type. You choose the reciter from the [reciter registry](/docs/audio/registries#reciters), so the name carries the registry's code. And Raqim measures the bitrate of each file: it names a file that measures 64 `64kbps`, whatever its folder was called.
+Raqim builds the name field by field: the category (`QR`, a Quran recitation), the producer and the year, the reciter, the riwayah, the wajh, the bitrate, the effects and the surah. There are two things in it you don't type. You choose the reciter from the [reciter registry](/docs/audio/registries#reciters), so the name carries the registry's code. And Raqim measures the bitrate of each file: it names a file that measures 64 `64kbps`, whatever its folder was called.
 
-When you apply, Raqim renames the files where they are and writes [the tags](/docs/audio/file-names#tags) into them: the surah's title, the reciter's two names, the album named by style, riwayah and wajh, and the producer. It doesn't touch the sound of the files.
+When you apply, Raqim renames the files where they are and writes [the tags a player shows](/docs/audio/tags#player-tags) into them: the surah's title, the reciter's two names, and the album named by style, riwayah and wajh. It also writes the producer's name. It doesn't touch the sound of the files.
+
+Raqim 2.0.0 follows version 0.1 of the standard. Version 0.2 removed the rule for the name, so the name is now Raqim's own. That version also decided [more tags](/docs/audio/tags#tags), which Raqim doesn't write yet.
 
 ## What can I give it? [#tasks]
 
@@ -23,7 +25,7 @@ When you apply, Raqim renames the files where they are and writes [the tags](/do
 | --- | --- |
 | Files that are ready to publish | Names them and writes their tags. |
 | The original recordings: wav, flac, or mp3 at a high bitrate | Makes m4a or mp3 copies at the bitrate you choose, named and tagged. It leaves the originals as they are. |
-| Names you want to check | Reads each name against the standard, field by field, and shows it written correctly. If you give it the files, it also tells you when a name disagrees with its file, like `128kbps` on a file that measures 64. |
+| Names you want to check | Reads each name field by field, and shows it written correctly. If you give it the files, it also tells you when a name disagrees with its file, like `128kbps` on a file that measures 64. |
 
 ## How are the copies made? [#copies]
 
@@ -90,6 +92,6 @@ In Chrome and Edge, on a computer, Raqim renames the files and saves the copies 
 
 ## Where are the details? [#more]
 
-What Raqim writes in each tag, how its encoders are built, and what it doesn't do yet are in the [tool's documentation](https://github.com/marqoom-specs/raqim#readme). The name and the tags themselves are explained in [File name and tags](/docs/audio/file-names), and the codes in the [registries](/docs/audio/registries). Raqim is open source under the MIT license.
+What Raqim writes in each tag, how its encoders are built, and what it doesn't do yet are in the [tool's documentation](https://github.com/marqoom-specs/raqim#readme). The tags are explained in [File tags](/docs/audio/tags), and the reciters' codes are in the [registries](/docs/audio/registries). Raqim is open source under the MIT license.
 
 <RaqimCta />

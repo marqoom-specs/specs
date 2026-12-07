@@ -209,6 +209,14 @@
           "level": "expected",
           "known": true,
           "label": {
+            "en": "Fingerprint of the sound",
+            "ar": "بصمة الصوت"
+          }
+        },
+        {
+          "level": "expected",
+          "known": true,
+          "label": {
             "en": "Duration",
             "ar": "المدة"
           }

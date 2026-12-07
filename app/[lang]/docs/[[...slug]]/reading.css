@@ -305,19 +305,6 @@
 .timing-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 1rem; margin: 0; color: var(--viz-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .timing-read strong { color: var(--viz-ink); font-weight: 500; }
 .timing-files { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.4rem; }
-/* The file name: every field is a chip, and the chips of the model being read are gold, as its nodes are in the models' drawing. */
-.fname { display: grid; gap: 1.1rem; }
-/* The buttons follow the name they pick from: in Arabic too they start where it starts and run the way it reads. */
-[dir='rtl'] .fname .viz-pills { flex-direction: row-reverse; }
-.fname-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem 0; margin: 0; font-family: var(--font-mono, monospace); font-size: clamp(0.8rem, 0.5rem + 1.05vw, 0.95rem); line-height: 1.5; }
-.fname-name > span { display: inline-flex; align-items: center; gap: 0.2rem; white-space: nowrap; }
-.fname-name i { color: var(--viz-muted); font-style: normal; }
-.fname-name code { padding: 0.28rem 0.5rem; border: 1px solid var(--viz-line); border-radius: 0.55rem; background: var(--color-fd-card); color: var(--viz-muted); font-size: inherit; cursor: default; transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease; }
-.fname-name code[data-on] { border-color: color-mix(in srgb, var(--viz-gold) 60%, transparent); background: color-mix(in srgb, var(--viz-gold) 10%, var(--viz-surface)); color: var(--viz-ink); }
-.fname-name code[data-none] { border-style: dashed; background: none; }
-.fname-read { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.3rem 1.2rem; margin: 0; padding-top: 0.9rem; border-top: 1px solid var(--viz-line); color: var(--viz-muted); font-size: 0.85rem; line-height: 1.7; }
-.fname-read strong { color: var(--viz-ink); font-weight: 500; }
-.fname-read code { color: var(--viz-ink); }
 /* The reciter registry's search field, shaped like the map's. */
 .registry-search { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-block: 1.25rem 0.75rem; }
 .registry-search input { flex: 1 1 16rem; min-width: 0; padding: 0.6rem 1.1rem; border: 1px solid var(--color-fd-border); border-radius: 999px; background: var(--color-fd-card); color: var(--color-fd-foreground); font-size: 0.92rem; }
