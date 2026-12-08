@@ -1,0 +1,177 @@
+---
+title: File tags
+description: What a file says about itself, in the tags inside it.
+---
+
+When a file is downloaded, everything its source knows about it stays behind. Only what is inside the file goes with it. The audio file in [our example](/docs/audio/models#audio-file) shows what a file carries today: its tags give a title, an artist, an album and the year 2008. None of them says the riwayah or the style.
+
+So this standard decides the tags a file carries. A file with these tags says who recited it, in which riwayah and style, and what it holds. A developer who downloads it reads all of this from the file itself, and asks no source for it.
+
+The standard gives no rule for the name of a file. A name is outside the file: anyone can change it, and the file stays the same. Version 0.1 had a rule for the name, and this version removes it.
+
+## The tags [#tags]
+
+A tag has a name and a value. The names of this standard's tags start with `MARQOOM_`, so that no other tag is taken for one of them. A value is a code wherever a registry or the [dictionary](/docs/terms/dictionary) of the terminology standard has one, written as it is written there. A value with no code, like a place or the name of a producer, is written in words.
+
+Three rules apply to every tag:
+
+- Every tag but the version repeats a piece of the [content models](/docs/audio/models), so it can be written from the models and checked against them. Each tag has a [level](/docs/audio#levels), as each piece has there.
+- A missing tag means unknown, never no. When it is not known if effects were added, the file has no `MARQOOM_HAS_EFFECTS`. A file with no effects says `no`.
+- A tag that holds several things writes them with a space between them.
+
+### The reciter and the recitation [#recitation-tags]
+
+| Tag | What it holds | Level |
+| --- | --- | --- |
+| `MARQOOM_RECITER` | The reciter, by the code in the [reciter registry](/docs/audio/registries#reciters), like `maher-muaiqly`. | Required |
+| `MARQOOM_RECITER_NAME_AR` | The name of the reciter in Arabic, as the reciter registry gives it, like «ماهر المعيقلي». | Required |
+| `MARQOOM_RECITER_NAME_EN` | The same name in Latin letters, like `Maher Al Meaqli`. | Expected |
+| `MARQOOM_QIRAAH` | The qiraah, by its code in the [qiraat registry](/docs/terms/registries#qiraat), like `asim`. | Required |
+| `MARQOOM_RIWAYAH` | The riwayah, by its code in the same registry, like `hafs_an_asim`. A recitation of a whole qiraah writes both of its riwayahs. | Required |
+| `MARQOOM_RECITATION_STYLE` | The [style](/docs/terms/dictionary/recitation_style#recitation_style): `murattal`, `mujawwad` or `muallim`. | Required |
+| `MARQOOM_SOURCE` | The source the file comes from: its name as one word in small letters, then the id it gives the recitation, unchanged, like `mp3quran 102`. | Expected |
+| `MARQOOM_RECORDING_YEAR` | The year it was recorded, then its calendar, `hijri` or `gregorian`, like `1447 hijri`. | Expected |
+| `MARQOOM_RECORDING_PLACE` | Where it was recorded. | Expected |
+| `MARQOOM_RECORDING_OCCASION` | The occasion: `studio`, `prayer`, `live` or `radio`. | Expected |
+| `MARQOOM_PRODUCER` | The name of the producer. | Expected |
+| `MARQOOM_OWNER` | The name of the owner. | Expected |
+| `MARQOOM_LICENSE` | The license, by its name, like `CC BY 4.0`, or by a link to its text. | Expected |
+| `MARQOOM_TARIQ` | The tariq, by its code in the [tariq registry](/docs/terms/registries#tariq), like `shatibiyyah`. | Optional |
+| `MARQOOM_WAJH` | The wajh, by its code in the [wajh registry](/docs/terms/registries#wajh), like `tawassut_al_munfasil`. A jama writes `jama`. | Optional |
+| `MARQOOM_RECITATION_PACE` | The [pace](/docs/terms/dictionary/recitation_pace#recitation_pace): `tahqiq`, `tadwir` or `hadr`. | Optional |
+
+The code alone names the reciter. The file carries the two names as well: reciters are added to the registry over time, and a file is read with no registry beside it.
+
+One level differs from the models. The source is required of a recitation and only expected in a file, because a file can be tagged before any source publishes it.
+
+### The audio file [#file-tags]
+
+A file carries the number or the ayah key that fits its scope, and no other. A file that holds the whole Quran carries none.
+
+| Tag | What it holds | Level |
+| --- | --- | --- |
+| `MARQOOM_VERSION` | The version of this standard the tags follow, like `0.2`. | Required |
+| `MARQOOM_SCOPE` | What the file holds: `quran`, `juz`, `surah`, `page`, `ayah` or `ayah_range`. | Required |
+| `MARQOOM_SURAH_NUMBER` | The number of the surah a surah file holds, like `1`. A juz file writes `MARQOOM_JUZ_NUMBER` in its place. A page file writes `MARQOOM_PAGE_NUMBER`, and the name of its mushaf edition in `MARQOOM_MUSHAF_EDITION`. | Required |
+| `MARQOOM_AYAH_KEY` | The ayah an ayah file holds, like `2:255`. An ayah range writes its first and its last ayah key, like `2:255 2:257`. | Required |
+| `MARQOOM_AYAH_NUMBERING_SYSTEM` | The ayah numbering the ayah keys follow, by its code in the [registry](/docs/terms/registries#ayah_numbering), like `kufi`. A file with an ayah key or a timing carries it. | Required |
+| `MARQOOM_HAS_EFFECTS` | `yes` if sound effects were added to the recording, `no` if they were not. | Expected |
+| `MARQOOM_SOUND_SHA256` | The [fingerprint of the sound](#sound). | Expected |
+| `MARQOOM_ORIGIN` | `original` for an original. For a file made from another: `converted` or `cut`, then the fingerprint of the sound it was made from. A file that was cut and converted writes `cut`. | Expected |
+
+Unlike the models, `MARQOOM_ORIGIN` does not record retagging. A retagged file has the same sound, so its origin still says where that sound came from.
+
+### The timing [#timing-tags]
+
+A file does not need a timing. When it carries one, these are its tags, at the levels of the [timing model](/docs/audio/models#timing):
+
+| Tag | What it holds | Level |
+| --- | --- | --- |
+| `MARQOOM_AYAH_TIMING` | The ayah timing of the file, one line for each entry: its ayah key, its start and its end, in milliseconds, like `1:1 1100 4623`. A repeated ayah has a line each time it is heard. | Required |
+| `MARQOOM_AYAH_TIMING_MADE_BY` | Who made the timing. | Expected |
+| `MARQOOM_AYAH_TIMING_METHOD` | How it was made: `hand` or `tool`. | Expected |
+
+The times are counted as the timing model counts them. A timing in the tags names no file and no unit: it is the ayah timing of the file that carries it.
+
+### The tags a player shows [#player-tags]
+
+A player shows a listener three tags that every format already has. They say in words what the tags above say in codes.
+
+| Tag | What it holds | Level |
+| --- | --- | --- |
+| Title | What the file holds. For a surah: its number in three digits, its name in English with its meaning, and its name in Arabic, like `001 - Al-Fatihah (The Opening) سورة الفاتحة`. | Expected |
+| Artist | The name of the reciter in Arabic, then in English, as the reciter registry gives them, like `ماهر المعيقلي - Maher Al Meaqli`. | Expected |
+| Album | The recitation, named by its style, its riwayah and its wajh, like «المصحف المرتل برواية حفص عن عاصم بالتوسط». | Expected |
+
+A file can carry other tags, like a cover or a link to its publisher. They repeat nothing in the models.
+
+### An example [#example]
+
+These are the `MARQOOM_` tags our example file carries once it is tagged, with its [timing](/docs/audio/models#timing):
+
+```text title="Example: the tags of an audio file"
+MARQOOM_VERSION=0.2
+MARQOOM_RECITER=maher-muaiqly
+MARQOOM_RECITER_NAME_AR=ماهر المعيقلي
+MARQOOM_RECITER_NAME_EN=Maher Al Meaqli
+MARQOOM_QIRAAH=asim
+MARQOOM_RIWAYAH=hafs_an_asim
+MARQOOM_RECITATION_STYLE=murattal
+MARQOOM_SOURCE=mp3quran 102
+MARQOOM_SCOPE=surah
+MARQOOM_SURAH_NUMBER=1
+MARQOOM_SOUND_SHA256=d16367039e30457590ed1f8886fbcecc42ff3da189401464bcc5a955c46ac38d
+MARQOOM_AYAH_NUMBERING_SYSTEM=kufi
+MARQOOM_AYAH_TIMING=1:1 1100 4623
+1:2 4623 8581
+1:3 8581 11259
+1:4 11480 13978
+1:5 13978 18016
+1:6 18370 20694
+1:7 20694 34810
+MARQOOM_AYAH_TIMING_MADE_BY=mp3quran
+MARQOOM_AYAH_TIMING_METHOD=tool
+```
+
+The file has every required tag. The year, the place and the occasion of the recitation are unknown, and so are its producer, its owner and its license. The effects and the origin of the file are unknown too. So it has no tag for any of them.
+
+## What a tag does not repeat [#not-written]
+
+Four things in the models are not written in a tag:
+
+- What is measured from the file: its format, its bitrate, its duration, its size, its sample rate and its channels. A tag that repeats them adds nothing, and it can disagree with the file.
+- The fingerprint of the file. Writing it inside the file would change the file, and so its fingerprint. The file carries the fingerprint of its sound in its place.
+- The location of the file. A link can stop working, and the file is not the link.
+- The country and the year of birth of the reciter, and the sources that list the reciter. They are there to tell one reciter from another, and the code already does that.
+
+## The fingerprint of the sound [#sound]
+
+Writing a tag changes the file: it is another audio file, with another fingerprint. Its sound is the same. We wrote the tags of our example file again, with two tools: its fingerprint changed each time, and the fingerprint of its sound did not.
+
+The fingerprint of the sound is computed with sha256 from the sound as the file stores it, before it is decoded. Nothing else in the file is counted: no tag and no cover. The [table below](#formats) says what the sound is in each format. Converting stores the sound in another way, so a converted file has another fingerprint of the sound.
+
+It does two things:
+
+- It names the sound, whatever the tags say. A timing or an origin that names it stays true when the tags change.
+- It shows that the sound was changed after the tags were written. The fingerprint computed from the file is then not the one in the tag, and the file has an issue.
+
+The tool ffmpeg gives the same value with this command. We compared the two values on 15 files across the five formats:
+
+```sh
+ffmpeg -i 001.mp3 -map 0:a:0 -c copy -f hash -hash sha256 -
+```
+
+The two values differ in one case. An mp3 file can start with a frame that holds no sound and only describes the file. When unused bytes come before that frame, ffmpeg counts it as sound.
+
+## How each format writes them [#formats]
+
+| Format | A tag of this standard is written as | The sound of the file is |
+| --- | --- | --- |
+| mp3 | An ID3 `TXXX` frame. Its description is the name of the tag. | Its frames of sound, in order. A first frame that only describes the file (`Xing`, `Info` or `VBRI`) is not one of them. |
+| opus | A comment: `NAME=value`. | Its packets, in order, after the two header packets. |
+| m4a | A freeform tag (`----`) under `com.apple.iTunes`. Its name is the name of the tag. | The samples of its sound track, in order. |
+| flac | A comment: `NAME=value`. | Everything after its metadata blocks. |
+| wav | An ID3 `TXXX` frame, in an `id3 ` chunk. | The contents of its `data` chunk. |
+
+Four more rules keep the tags readable everywhere:
+
+- The name of a tag is written in capital letters, as it is here.
+- In an mp3 file, a tag whose letters are all Latin is written one byte a letter (Latin-1), and nothing follows its value. A tool that reads the tags removes a zero character from either end of a value. In our test of five such tools, one left a zero there, and another could not read a tag written two bytes a letter (UTF-16), which only a tag with Arabic letters needs.
+- In an opus file, the tags of this standard come first, before a cover or a long tag. A player is allowed to ignore whatever comes after the first 61,440 bytes of the tags.
+- A tool that converts a file writes the tags again in the copy, with the origin of the copy and the fingerprint of its own sound. Such a tool does not always copy them: in our test, a plain ffmpeg command lost them in five of ten conversions between these formats.
+
+## Chapters [#chapters]
+
+A file can also write its ayah timing as chapters. A player that shows chapters then lets a listener move from one ayah to another.
+
+Chapters are for the listener only. A tool reads the timing from `MARQOOM_AYAH_TIMING`, because chapters do not always keep it:
+
+- A chapter in an opus or m4a file has a start and no end of its own. It ends where the next one starts, so the silence between two ayahs is lost.
+- Some chapter lists hold 255 chapters at most, and Al-Baqarah has 286 ayahs. In our test, one program read only 255 of them in an m4a file.
+- A converter can move them. In our test, ffmpeg converted an mp3 file to opus and wrote four of the seven ayahs of Al-Fatihah one second late.
+
+## What the tags cannot say yet [#limits]
+
+- They carry no word timing. A word timing is long, and it has to name the text its word positions follow, which has no code yet.
+- A timing in the tags has a line for an ayah only. It has none for a sound that is not an ayah, like the istiadhah.
+- A mushaf edition has no registry yet, so a page file names its edition in words.

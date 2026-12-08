@@ -14,6 +14,7 @@ const config = {
         'terms/sources': 'terms',
         'terms/decisions': 'terms/standard',
         'terms/naming': 'terms/standard',
+        'audio/file-names': 'audio/tags',
       }).map(([from, to]) => ({
         source: `${locale}/docs/${from}`,
         destination: `${locale === '/ar' ? '/ar' : ''}/docs/${to}`,

@@ -1,8 +1,8 @@
 # The reciter registry — سجل القراء.
 #
-# The proposed code and name of each reciter in the audio standard (v0.1). A
-# recitation and a file name write a reciter by `code`; the tags of a file
-# write the two names. One row is one person, listed once.
+# The proposed code and name of each reciter in the audio standard. A
+# recitation and the tags of a file write a reciter by `code`; the artist tag
+# writes the two names. One row is one person, listed once.
 #
 # A code is two lowercase words joined by `-`, and the rows are sorted by code.
 # `english` is empty when the English name is not known yet.

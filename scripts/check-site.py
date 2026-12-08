@@ -91,18 +91,19 @@ for prefix in ['', '/ar']:
     assert len(categories) == 19, f'Missing categories: {prefix}'
     assert sum(len(page.headings) for page in categories) == 180, f'Missing concepts: {prefix}'
     assert len(pages[prefix + '/docs/terms/registries'].headings) == 8
-    for old, new in [('vocabulary', 'terms/dictionary'), ('quranic-vocabulary-standard', 'terms/standard'), ('quranic-vocab-skill', 'terms'), ('terms/sources', 'terms'), ('terms/decisions', 'terms/standard'), ('terms/naming', 'terms/standard')]:
+    for old, new in [('vocabulary', 'terms/dictionary'), ('quranic-vocabulary-standard', 'terms/standard'), ('quranic-vocab-skill', 'terms'), ('terms/sources', 'terms'), ('terms/decisions', 'terms/standard'), ('terms/naming', 'terms/standard'), ('audio/file-names', 'audio/tags')]:
         with urlopen(BASE + prefix + '/docs/' + old) as response:
             assert response.url == BASE + prefix + '/docs/' + new, response.url
 
-# The audio standard: its four models, and a registries page that holds every reciter and file name code.
+# The audio standard: its four models, the tags a file carries, and a registries page that holds every reciter.
 reciters = sum(1 for line in (ROOT / 'scripts/audio/reciters.tsv').read_text().splitlines() if line and not line.startswith('#'))
 for prefix in ['', '/ar']:
     assert pages[prefix + '/docs/audio/models'].headings == ['reciter', 'recitation', 'audio-file', 'timing'], f'Missing audio models: {prefix}'
     registries = pages[prefix + '/docs/audio/registries']
-    assert registries.headings == ['reciters', 'file-name-codes', 'riwayah-codes', 'wajh-codes'], f'Missing audio registries: {prefix}'
-    # Each of the three tables has a header row; the codes are the 20 riwayahs and the 5 wajh codes.
-    assert registries.rows == reciters + 20 + 5 + 3, f'Missing audio registry rows: {prefix}: {registries.rows}'
+    assert registries.headings == ['reciters'], f'Missing audio registries: {prefix}'
+    # The reciter table and its header row.
+    assert registries.rows == reciters + 1, f'Missing audio registry rows: {prefix}: {registries.rows}'
+    assert pages[prefix + '/docs/audio/tags'].headings == ['tags', 'recitation-tags', 'file-tags', 'timing-tags', 'player-tags', 'example', 'not-written', 'sound', 'formats', 'chapters', 'limits'], f'Missing audio tags: {prefix}'
 
 for locale, query, part in [('en', 'hamzah', '/terms/dictionary/'), ('ar', '%D8%A7%D9%84%D9%87%D9%85%D8%B2%D8%A9', '/terms/dictionary/'), ('en', 'Abdulbasit', '/audio/registries'), ('ar', '%D8%A7%D9%84%D9%85%D9%86%D8%B4%D8%A7%D9%88%D9%8A', '/audio/registries')]:
     results = json.loads(get(f'/api/search?query={query}&locale={locale}'))

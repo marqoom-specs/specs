@@ -88,6 +88,8 @@ The scope belongs to the file, not to the recitation.
 
 The fingerprint tells two files apart. It is a value computed from the file, and it changes when anything in the file changes. Surah 1 by Mishary Alafasi on MP3Quran (837,734 bytes) and the same surah on QuranAPI (839,530 bytes) have the same format and bitrate but different fingerprints: they are two files.
 
+Writing a tag changes a file, and so its fingerprint. The fingerprint of the sound does not change: it is computed from the sound alone, without the [tags](/docs/audio/tags). Two files with the same fingerprint of the sound hold the same sound, whatever their tags say.
+
 | Information | What it tells | Level |
 | --- | --- | --- |
 | Recitation | The recitation the file belongs to. | Required |
@@ -97,6 +99,7 @@ The fingerprint tells two files apart. It is a value computed from the file, and
 | Bitrate | The average bitrate of the sound alone, in kilobits per second, like 128 or 64. It is measured from the file, not read from a folder name. | Required |
 | Fingerprint | Always computed with sha256. Two files with the same fingerprint are the same file. | Required |
 | Location | At least one link the file can be downloaded from. The same file can be on many servers, so the file is not the link. | Required |
+| Fingerprint of the sound | Computed with sha256 from the sound alone, [as each format stores it](/docs/audio/tags#formats). It stays the same when only the tags change. | Expected |
 | Duration | The playing time of the file, measured by decoding it. | Expected |
 | Size | The size of the file in bytes. | Expected |
 | Sample rate and channels | How many samples the file has in one second, and whether it is mono or stereo. An opus file always plays at 48,000. | Expected |
@@ -112,6 +115,7 @@ The fingerprint tells two files apart. It is a value computed from the file, and
   "bitrate_kbps": 64,
   "sha256": "3580f1114e2fe598b484402e7aa68abd15e22b8ec44be3396259e054bf1e839c",
   "urls": ["https://cdn.mp3quran.net/audio/maher-muaiqly/r1/001.mp3"],
+  "sound_sha256": "d16367039e30457590ed1f8886fbcecc42ff3da189401464bcc5a955c46ac38d",
   "duration_ms": 38060,
   "size_bytes": 330623,
   "sample_rate_hz": 22050,
@@ -136,7 +140,7 @@ A timing says when each ayah or word is heard inside one audio file, with a star
 
 | Information | What it tells | Level |
 | --- | --- | --- |
-| Audio file | The file the timing is for, named by its fingerprint. | Required |
+| Audio file | The file the timing is for, named by its fingerprint or by the fingerprint of its sound. | Required |
 | Unit | What is timed: the ayah or the word. | Required |
 | Numbering | The ayah numbering the numbers follow, like Kufi. A word timing also says which text its word positions follow. | Required |
 | Entries | Its ayah timings or word timings: each ayah or word it times, with its start and its end, counted from the start of the file. | Required |
@@ -163,7 +167,7 @@ A timing says when each ayah or word is heard inside one audio file, with a star
 
 A file can hold sound that is not an ayah: the istiadhah, the basmalah before a surah, a silence. So an entry does not have to start where the one before it ended, and a timing can name such a sound as its own entry. If the reciter repeats an ayah, it appears again, in the order it is heard.
 
-A timing belongs to one file. It also serves every file converted or only retagged from that file, as long as nothing was cut from the sound and nothing was added to it: every sound is then heard at the same moment in both. The origin of a file says this. So one timing, made on the original, serves every copy of it, at every bitrate. The original does not have to be published: its fingerprint is enough to name it.
+A timing belongs to one file. It also serves every file converted or only retagged from that file, as long as nothing was cut from the sound and nothing was added to it: every sound is then heard at the same moment in both. The origin of a file says this. So one timing, made on the original, serves every copy of it, at every bitrate. The original does not have to be published: its fingerprint is enough to name it. A timing that names the fingerprint of the sound serves the file whatever its tags say.
 
 Compressing a sound adds a short padding before it. A file can record how long its padding is, and then a player skips it. Times are counted from where the player starts playing, after the padding it skips. An opus file always records its padding, and an m4a file normally does, so the timing of the original is exact on them. An mp3 file does not always record it, and then every sound is heard later than the timing says: in our test, 25 milliseconds later in a file with 44,100 samples in one second, and 50 in a file with 22,050.
 
