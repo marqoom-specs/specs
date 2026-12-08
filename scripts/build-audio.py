@@ -153,12 +153,14 @@ outputs[ROOT / 'lib/audio-data.json'] = json.dumps(data, ensure_ascii=False, ind
 # tags that stand in its place (a juz file's number, a page file's mushaf edition).
 TAG = re.compile(r'MARQOOM_[A-Z0-9_]+')
 version = re.search(r"audioVersion = 'v([0-9.]+)'", (ROOT / 'lib/versions.ts').read_text())[1]
-recitation, audio, timing = by_id['recitation'], by_id['audio-file'], by_id['timing']
+reciter, recitation, audio, timing = by_id['reciter'], by_id['recitation'], by_id['audio-file'], by_id['timing']
 source = recitation['sources'][0]
 # What the models' examples say, as the tags write it. A piece the examples leave unknown has no tag.
 example_tags = {
     'MARQOOM_VERSION': version,
     'MARQOOM_RECITER': recitation['reciter'],
+    'MARQOOM_RECITER_NAME_AR': reciter['name']['ar'],
+    'MARQOOM_RECITER_NAME_EN': reciter['name']['en'],
     'MARQOOM_QIRAAH': recitation['qiraah'],
     'MARQOOM_RIWAYAH': ' '.join(recitation['riwayahs']),
     'MARQOOM_RECITATION_STYLE': recitation['style'],

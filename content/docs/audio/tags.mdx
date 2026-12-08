@@ -5,7 +5,7 @@ description: What a file says about itself, in the tags inside it.
 
 When a file is downloaded, everything its source knows about it stays behind. Only what is inside the file goes with it. The audio file in [our example](/docs/audio/models#audio-file) shows what a file carries today: its tags give a title, an artist, an album and the year 2008. None of them says the riwayah or the style.
 
-So this standard decides the tags a file carries. A file with these tags says who recited it, in which riwayah and style, and what it holds, with no source beside it.
+So this standard decides the tags a file carries. A file with these tags says who recited it, in which riwayah and style, and what it holds. A developer who downloads it reads all of this from the file itself, and asks no source for it.
 
 The standard gives no rule for the name of a file. A name is outside the file: anyone can change it, and the file stays the same. Version 0.1 had a rule for the name, and this version removes it.
 
@@ -19,11 +19,13 @@ Three rules apply to every tag:
 - A missing tag means unknown, never no. When it is not known if effects were added, the file has no `MARQOOM_HAS_EFFECTS`. A file with no effects says `no`.
 - A tag that holds several things writes them with a space between them.
 
-### The recitation [#recitation-tags]
+### The reciter and the recitation [#recitation-tags]
 
 | Tag | What it holds | Level |
 | --- | --- | --- |
 | `MARQOOM_RECITER` | The reciter, by the code in the [reciter registry](/docs/audio/registries#reciters), like `maher-muaiqly`. | Required |
+| `MARQOOM_RECITER_NAME_AR` | The name of the reciter in Arabic, as the reciter registry gives it, like «ماهر المعيقلي». | Required |
+| `MARQOOM_RECITER_NAME_EN` | The same name in Latin letters, like `Maher Al Meaqli`. | Expected |
 | `MARQOOM_QIRAAH` | The qiraah, by its code in the [qiraat registry](/docs/terms/registries#qiraat), like `asim`. | Required |
 | `MARQOOM_RIWAYAH` | The riwayah, by its code in the same registry, like `hafs_an_asim`. A recitation of a whole qiraah writes both of its riwayahs. | Required |
 | `MARQOOM_RECITATION_STYLE` | The [style](/docs/terms/dictionary/recitation_style#recitation_style): `murattal`, `mujawwad` or `muallim`. | Required |
@@ -37,6 +39,8 @@ Three rules apply to every tag:
 | `MARQOOM_TARIQ` | The tariq, by its code in the [tariq registry](/docs/terms/registries#tariq), like `shatibiyyah`. | Optional |
 | `MARQOOM_WAJH` | The wajh, by its code in the [wajh registry](/docs/terms/registries#wajh), like `tawassut_al_munfasil`. A jama writes `jama`. | Optional |
 | `MARQOOM_RECITATION_PACE` | The [pace](/docs/terms/dictionary/recitation_pace#recitation_pace): `tahqiq`, `tadwir` or `hadr`. | Optional |
+
+The code alone names the reciter. The file carries the two names as well: reciters are added to the registry over time, and a file is read with no registry beside it.
 
 One level differs from the models. The source is required of a recitation and only expected in a file, because a file can be tagged before any source publishes it.
 
@@ -88,6 +92,8 @@ These are the `MARQOOM_` tags our example file carries once it is tagged, with i
 ```text title="Example: the tags of an audio file"
 MARQOOM_VERSION=0.2
 MARQOOM_RECITER=maher-muaiqly
+MARQOOM_RECITER_NAME_AR=ماهر المعيقلي
+MARQOOM_RECITER_NAME_EN=Maher Al Meaqli
 MARQOOM_QIRAAH=asim
 MARQOOM_RIWAYAH=hafs_an_asim
 MARQOOM_RECITATION_STYLE=murattal
@@ -116,7 +122,7 @@ Four things in the models are not written in a tag:
 - What is measured from the file: its format, its bitrate, its duration, its size, its sample rate and its channels. A tag that repeats them adds nothing, and it can disagree with the file.
 - The fingerprint of the file. Writing it inside the file would change the file, and so its fingerprint. The file carries the fingerprint of its sound in its place.
 - The location of the file. A link can stop working, and the file is not the link.
-- The country and the year of birth of the reciter, and the sources that list the reciter. The code names the reciter, and these describe the person, not the file.
+- The country and the year of birth of the reciter, and the sources that list the reciter. They are there to tell one reciter from another, and the code already does that.
 
 ## The fingerprint of the sound [#sound]
 
@@ -147,9 +153,10 @@ The two values differ in one case. An mp3 file can start with a frame that holds
 | flac | A comment: `NAME=value`. | Everything after its metadata blocks. |
 | wav | An ID3 `TXXX` frame, in an `id3 ` chunk. | The contents of its `data` chunk. |
 
-Three more rules keep the tags readable everywhere:
+Four more rules keep the tags readable everywhere:
 
 - The name of a tag is written in capital letters, as it is here.
+- In an mp3 file, a tag whose letters are all Latin is written one byte a letter (Latin-1), and nothing follows its value. A tool that reads the tags removes a zero character from either end of a value. In our test of five such tools, one left a zero there, and another could not read a tag written two bytes a letter (UTF-16), which only a tag with Arabic letters needs.
 - In an opus file, the tags of this standard come first, before a cover or a long tag. A player is allowed to ignore whatever comes after the first 61,440 bytes of the tags.
 - A tool that converts a file writes the tags again in the copy, with the origin of the copy and the fingerprint of its own sound. Such a tool does not always copy them: in our test, a plain ffmpeg command lost them in five of ten conversions between these formats.
 
