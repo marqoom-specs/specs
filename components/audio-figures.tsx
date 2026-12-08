@@ -22,15 +22,15 @@ const LEVELS: (Words & { id: string })[] = [
 const tree: (Words & { key: string; model: ModelId; row: number; span?: number; phone: number; depth: number; up?: number; first?: boolean; plain?: boolean })[] = [
   { key: 'reciter', model: 'reciter', en: 'Maher Al Meaqli', ar: 'ماهر المعيقلي', row: 1, span: 5, phone: 1, depth: 0 },
   { key: 'murattal', model: 'recitation', en: 'Hafs, murattal', ar: 'حفص، مرتل', row: 1, span: 3, phone: 2, depth: 1, up: 1, first: true },
-  { key: 'surah-1', model: 'audio-file', en: 'Surah 1', ar: 'السورة ١', row: 1, phone: 3, depth: 2, up: 1, first: true },
+  { key: 'surah-1', model: 'audio-file', en: 'Surah 1', ar: 'السورة 1', row: 1, phone: 3, depth: 2, up: 1, first: true },
   { key: 'timing-1', model: 'timing', en: 'Ayah timing', ar: 'توقيت الآيات', row: 1, phone: 3, depth: 3 },
-  { key: 'surah-2', model: 'audio-file', en: 'Surah 2', ar: 'السورة ٢', row: 2, phone: 4, depth: 2, up: 1 },
+  { key: 'surah-2', model: 'audio-file', en: 'Surah 2', ar: 'السورة 2', row: 2, phone: 4, depth: 2, up: 1 },
   { key: 'timing-2', model: 'timing', en: 'Ayah timing', ar: 'توقيت الآيات', row: 2, phone: 4, depth: 3 },
-  { key: 'more', model: 'audio-file', en: '… and 112 more', ar: '… و١١٢ ملفًا آخر', row: 3, phone: 5, depth: 2, up: 1, plain: true },
+  { key: 'more', model: 'audio-file', en: '… and 112 more', ar: '… و112 ملفًا آخر', row: 3, phone: 5, depth: 2, up: 1, plain: true },
   { key: 'muallim', model: 'recitation', en: 'Hafs, muallim', ar: 'حفص، معلم', row: 4, phone: 6, depth: 1, up: 4 },
-  { key: 'muallim-files', model: 'audio-file', en: '38 surah files', ar: '٣٨ ملف سورة', row: 4, phone: 7, depth: 2, up: 1, first: true, plain: true },
+  { key: 'muallim-files', model: 'audio-file', en: '38 surah files', ar: '38 ملف سورة', row: 4, phone: 7, depth: 2, up: 1, first: true, plain: true },
   { key: 'mujawwad', model: 'recitation', en: 'Hafs, mujawwad', ar: 'حفص، مجود', row: 5, phone: 8, depth: 1, up: 2 },
-  { key: 'mujawwad-files', model: 'audio-file', en: '114 surah files', ar: '١١٤ ملف سورة', row: 5, phone: 9, depth: 2, up: 1, first: true, plain: true },
+  { key: 'mujawwad-files', model: 'audio-file', en: '114 surah files', ar: '114 ملف سورة', row: 5, phone: 9, depth: 2, up: 1, first: true, plain: true },
 ];
 const relations: (Words & { to: ModelId })[] = [
   { to: 'recitation', en: 'has one or more', ar: 'له واحد أو أكثر' },
@@ -41,7 +41,7 @@ const relations: (Words & { to: ModelId })[] = [
 const examples: Record<ModelId, Words> = {
   reciter: { en: 'Maher Al Meaqli', ar: 'ماهر المعيقلي' },
   recitation: { en: 'the murattal recitation of Maher Al Meaqli in Hafs', ar: 'تسجيل ماهر المعيقلي المرتل برواية حفص' },
-  'audio-file': { en: 'surah 1 of that recitation, an mp3 file at 64 kbps', ar: 'السورة ١ من ذلك التسجيل، ملف mp3 بمعدل ٦٤ كيلوبت في الثانية' },
+  'audio-file': { en: 'surah 1 of that recitation, an mp3 file at 64 kbps', ar: 'السورة 1 من ذلك التسجيل، ملف mp3 بمعدل 64 كيلوبت في الثانية' },
   timing: { en: 'the ayah timing of that file', ar: 'توقيت آيات ذلك الملف' },
 };
 
@@ -84,7 +84,7 @@ export function ModelsFigure({ ar = false }: { ar?: boolean }) {
         className="models-tree"
         role="img"
         aria-label={ar
-          ? 'ماهر المعيقلي له ثلاثة تسجيلات تلاوة برواية حفص: المرتل، منشور في ١١٤ ملف سورة، وللسورة ١ والسورة ٢ منها توقيت آيات؛ والمعلم، في ٣٨ ملف سورة؛ والمجود، في ١١٤ ملف سورة.'
+          ? 'ماهر المعيقلي له ثلاثة تسجيلات تلاوة برواية حفص: المرتل، منشور في 114 ملف سورة، وللسورة 1 والسورة 2 منها توقيت آيات؛ والمعلم، في 38 ملف سورة؛ والمجود، في 114 ملف سورة.'
           : 'Maher Al Meaqli has three recitations in Hafs: the murattal, published in 114 surah files, of which surah 1 and surah 2 each have an ayah timing; the muallim, in 38 surah files; and the mujawwad, in 114 surah files.'}
       >
         {links.map((link) => <svg
@@ -160,7 +160,7 @@ export function TimingFigure({ ar = false }: { ar?: boolean }) {
   // The fourth ayah does not start where the third ended.
   const [active, setActive] = useState(() => spans.findIndex((span) => span.key === data.entries[3].ayah_key));
   const span = spans[active];
-  const seconds = (ms: number) => `${(ms / 1000).toLocaleString(ar ? 'ar-u-nu-arab' : 'en', { minimumFractionDigits: 3 })} ${ar ? 'ث' : 's'}`;
+  const seconds = (ms: number) => `${(ms / 1000).toLocaleString('en', { minimumFractionDigits: 3 })} ${ar ? 'ث' : 's'}`;
   const file = `${String(data.file.surah_number).padStart(3, '0')}.mp3`;
 
   const point = (event: PointerEvent<HTMLDivElement>) => {
@@ -311,7 +311,7 @@ export function RegistryFilter({ ar = false, children }: { ar?: boolean; childre
   const box = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(data.reciters);
-  const number = (value: number) => value.toLocaleString(ar ? 'ar-u-nu-arab' : 'en');
+  const number = (value: number) => value.toLocaleString('en');
 
   useEffect(() => {
     const wanted = fold(query);

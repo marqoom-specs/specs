@@ -138,7 +138,7 @@ export function Transmission({ ar = false }: { ar?: boolean }) {
         </div>
         {numbering && (
           <p>
-            {ar ? `تُقرن قراءة ${reader.arabic} تقليديًا بنظام ${numbering.arabic}: ${numbering.total.toLocaleString('ar-u-nu-arab')} آية.` : `${reader.display} is conventionally paired with the ${numbering.display} ayah numbering: ${numbering.total.toLocaleString('en')} ayahs.`}
+            {ar ? `تُقرن قراءة ${reader.arabic} تقليديًا بنظام ${numbering.arabic}: ${numbering.total.toLocaleString('en')} آية.` : `${reader.display} is conventionally paired with the ${numbering.display} ayah numbering: ${numbering.total.toLocaleString('en')} ayahs.`}
           </p>
         )}
       </div>

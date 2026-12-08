@@ -89,7 +89,7 @@ export function ConceptMap({ ar = false }: { ar?: boolean }) {
   const scroller = useRef<HTMLDivElement>(null);
   // A finger has no hover: its first tap on a point selects it, and a second opens the entry.
   const touch = useRef(false);
-  const count = (value: number) => value.toLocaleString(ar ? 'ar-u-nu-arab' : 'en');
+  const count = (value: number) => value.toLocaleString('en');
   const hits = find(query);
   const found = new Set(hits.map((hit) => hit.concept.id));
   const router = useRouter();
