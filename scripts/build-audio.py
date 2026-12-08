@@ -50,7 +50,6 @@ MODELS = {
 }
 START = re.compile(r'^\{/\* reciters:start[^\n]*\*/\}\n', re.M)
 END = '{/* reciters:end */}'
-ARABIC_INDIC = str.maketrans('0123456789', '٠١٢٣٤٥٦٧٨٩')
 
 errors = []
 outputs = {}
@@ -169,7 +168,7 @@ for locale in LOCALES:
         errors.append(f'{locale}: reciters cited but not in the registry: {sorted(cited - set(codes))}')
 
     # The home page quotes the number of reciters.
-    count = str(len(rows)).translate(ARABIC_INDIC) if locale == 'ar' else str(len(rows))
+    count = str(len(rows))
     home = ROOT / 'content/docs' / ('ar' if locale == 'ar' else '') / 'index.mdx'
     if count not in home.read_text():
         errors.append(f'{home.relative_to(ROOT)}: does not say {count} reciters')

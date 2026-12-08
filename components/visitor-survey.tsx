@@ -159,7 +159,7 @@ function Survey({ ar, progress, requested, onDone }: { ar: boolean; progress: Pr
   const dragStart = useRef<number | null>(null);
   // Reaching the last step is answering, even for a record saved before it kept the intent.
   const answered = useRef(!!progress.answers.intent || progress.step >= questions.length);
-  const number = (value: number) => (ar ? value.toLocaleString('ar-u-nu-arab') : String(value));
+  const number = (value: number) => (ar ? value.toLocaleString('en') : String(value));
 
   useEffect(() => {
     const element = dialog.current;
@@ -335,7 +335,7 @@ function Survey({ ar, progress, requested, onDone }: { ar: boolean; progress: Pr
             <>
               <h2 id={titleId} ref={title} tabIndex={-1}>{ar ? 'نودّ أن نسمع عن مشروعك' : "We'd like to hear about your project"}</h2>
               <p className="vs-lead">{ar
-                ? 'إذا أردت، نلتقي ٣٠ دقيقة نتحدث فيها عن عملك، وهل تناسبه هذه المعايير.'
+                ? 'إذا أردت، نلتقي 30 دقيقة نتحدث فيها عن عملك، وهل تناسبه هذه المعايير.'
                 : "If you'd like, we can meet for 30 minutes to talk about your work and whether these standards fit it."}</p>
               <p className="vs-note">{ar ? 'مرقوم مشروع مفتوح المصدر وغير ربحي.' : 'Marqoom is an open-source, non-profit project.'}</p>
               <div className="vs-actions" data-end>

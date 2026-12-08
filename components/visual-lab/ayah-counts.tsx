@@ -21,7 +21,7 @@ export function AyahCounts({ inline = false, ar = false }: { inline?: boolean; a
   const surah = surahs[active];
   const low = Math.min(...surah.counts);
   const high = Math.max(...surah.counts);
-  const number = (value: number) => value.toLocaleString(ar ? 'ar-u-nu-arab' : 'en');
+  const number = (value: number) => value.toLocaleString('en');
 
   const point = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();

@@ -34,13 +34,13 @@ export function SpellingExample({ ar = false }: { ar?: boolean }) {
 
 // The full, interactive lab figures, for the terminology overview.
 export function SpellingsFigure({ ar = false }: { ar?: boolean }) {
-  return <Figure caption={ar ? `جمعنا ${data.spellings.toLocaleString('ar-u-nu-arab')} تهجئة، وتعود كلها إلى ${data.concepts.length.toLocaleString('ar-u-nu-arab')} اسمًا.` : `We collected ${data.spellings} spellings, and they all point to ${data.concepts.length} names.`}>
+  return <Figure caption={ar ? `جمعنا ${data.spellings.toLocaleString('en')} تهجئة، وتعود كلها إلى ${data.concepts.length.toLocaleString('en')} اسمًا.` : `We collected ${data.spellings} spellings, and they all point to ${data.concepts.length} names.`}>
     <Spellings ar={ar} />
   </Figure>;
 }
 
 export function CountsFigure({ ar = false }: { ar?: boolean }) {
-  return <Figure caption={ar ? `${differing.toLocaleString('ar-u-nu-arab')} سورة من ١١٤ لها أكثر من عدد. يوضح كل عمود الفرق بين أعداد السورة. مرّر على الأعمدة أو استخدم الأسهم.` : `${differing} of the 114 surahs have more than one count. Each bar shows how far apart a surah's counts are. Move across the bars, or use the arrow keys.`}>
+  return <Figure caption={ar ? `${differing.toLocaleString('en')} سورة من 114 لها أكثر من عدد. يوضح كل عمود الفرق بين أعداد السورة. مرّر على الأعمدة أو استخدم الأسهم.` : `${differing} of the 114 surahs have more than one count. Each bar shows how far apart a surah's counts are. Move across the bars, or use the arrow keys.`}>
     <div className="figure-intro">
       <strong>{ar ? 'أعداد الآيات في أنظمة العد الستة' : 'Ayah counts in the six numbering systems'}</strong>
       <p>{ar ? 'رقم الآية وحده لا يكفي، احفظ معه نظام العد.' : "An ayah number on its own isn't enough. Store its numbering system with it."}</p>
@@ -50,7 +50,7 @@ export function CountsFigure({ ar = false }: { ar?: boolean }) {
 }
 
 export function CountsExample({ ar }: { ar: boolean }) {
-  return <Figure caption={ar ? 'سورة البقرة: ٢٨٥ أو ٢٨٦ أو ٢٨٧ آية حسب نظام العدّ. احفظ نظام العدّ مع مرجع الآية.' : 'Al-Baqarah: 285, 286, or 287 ayahs, depending on the numbering system. Keep the system with the reference.'}>
+  return <Figure caption={ar ? 'سورة البقرة: 285 أو 286 أو 287 آية حسب نظام العدّ. احفظ نظام العدّ مع مرجع الآية.' : 'Al-Baqarah: 285, 286, or 287 ayahs, depending on the numbering system. Keep the system with the reference.'}>
     <AyahCounts inline ar={ar} />
   </Figure>;
 }
@@ -80,7 +80,7 @@ const named = [{ id: 'you', name: 'Your project', nameAr: 'مشروعك' }, ...p
 const FIRST = 2;
 const MAX = RING.length;
 
-// Arabic counts the noun differently by number: محوّل، محوّلان، ٣–١٠ محوّلات، ١١ فأكثر محوّلًا.
+// Arabic counts the noun differently by number: محوّل، محوّلان، 3–10 محوّلات، 11 فأكثر محوّلًا.
 function adapters(count: number, ar: boolean) {
   if (!ar) return count === 1 ? 'adapter' : 'adapters';
   return count === 1 ? 'محوّل' : count === 2 ? 'محوّلان' : count <= 10 ? 'محوّلات' : 'محوّلًا';
@@ -122,7 +122,7 @@ export function NetworkFigure({ ar = false }: { ar?: boolean }) {
   const [count, setCount] = useState(named.length);
   const [grew, setGrew] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
-  const number = (value: number) => ar ? value.toLocaleString('ar-u-nu-arab') : String(value);
+  const number = (value: number) => ar ? value.toLocaleString('en') : String(value);
 
   // Below the fold, the network starts with you and one project and grows to the four on this page as it comes into view.
   useEffect(() => {
@@ -198,7 +198,7 @@ const hunks: { lines: Line[]; note: ReactNode; noteAr: ReactNode; href: string; 
   {
     lines: [['+', '"ayah_numbering_system": "kufi",']],
     note: <>An ayah number on its own isn&apos;t enough. Al-Baqarah has 285, 286, or 287 ayahs, depending on the numbering system.</>,
-    noteAr: <>رقم الآية وحده لا يكفي. سورة البقرة ٢٨٥ أو ٢٨٦ أو ٢٨٧ آية بحسب نظام العد.</>,
+    noteAr: <>رقم الآية وحده لا يكفي. سورة البقرة 285 أو 286 أو 287 آية بحسب نظام العد.</>,
     href: 'terms/registries#ayah_counts', link: 'Ayah counts', linkAr: 'أعداد الآيات',
   },
   {
@@ -239,7 +239,7 @@ export function IntegrationFigure({ ar = false }: { ar?: boolean }) {
 }
 
 export function DictionaryExample({ ar = false, intro = true }: { ar?: boolean; intro?: boolean }) {
-  return <Figure caption={ar ? '١٨٠ مفهومًا في ١٩ موضوعًا. مرّر على نقطة أو المسها لترى روابطها، ثم اضغطها أو المسها مرة أخرى لقراءة المدخل. أسماء المواضيع تفتح صفحاتها.' : '180 concepts across 19 categories. Hover over or tap a point to see its connections, then click it, or tap it again, to read the entry. Category names open their pages.'}>
+  return <Figure caption={ar ? '180 مفهومًا في 19 موضوعًا. مرّر على نقطة أو المسها لترى روابطها، ثم اضغطها أو المسها مرة أخرى لقراءة المدخل. أسماء المواضيع تفتح صفحاتها.' : '180 concepts across 19 categories. Hover over or tap a point to see its connections, then click it, or tap it again, to read the entry. Category names open their pages.'}>
     {intro && <div className="figure-intro"><strong>{ar ? 'خريطة المصطلحات' : 'The vocabulary as a map'}</strong></div>}
     <ConceptMap ar={ar} />
   </Figure>;

@@ -26,7 +26,7 @@ const categories = meta.pages
 
 /** The dictionary page's way in: one card per category, each opening its page. */
 export function DictionaryCategories({ ar = false }: { ar?: boolean }) {
-  const count = (value: number) => value.toLocaleString(ar ? 'ar-u-nu-arab' : 'en');
+  const count = (value: number) => value.toLocaleString('en');
   const name = (concept: (typeof data.concepts)[number]) => (ar ? concept.arabic || concept.display : concept.display);
   return (
     <>
